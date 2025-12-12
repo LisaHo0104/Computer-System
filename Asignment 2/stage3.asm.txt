@@ -1,0 +1,233 @@
+// Name: Le Nhu Ngoc Ho
+// Student ID: 105727485
+// Stage4
+      MOV R0, #str0
+      STR R0, .WriteString
+      MOV R1, #name
+      STR R1, .ReadString
+MatchsticksNum:
+      MOV R0, #str1
+      STR R0, .WriteString
+      MOV R2, #matchsticksInput
+      LDR R2, .InputNum
+      CMP R2, #10
+      BLT InvalidValue
+      CMP R2, #100
+      BGT InvalidValue
+      MOV R0, #str3
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str4
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R9, R2 
+      B PLAYER_MatchsticksRemoved
+PLAYER_MatchsticksRemoved:
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str6
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R0, #str7
+      STR R0, .WriteString
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str8
+      STR R0, .WriteString
+      MOV R3, #matchsticksRemoved
+      LDR R3, .InputNum
+      CMP R3, #1
+      BLT InvalidRemoved
+      CMP R3, #7
+      BGT InvalidRemoved
+      CMP R2, R3
+      BLT InvalidRemoved1
+      SUB R2, R2, R3
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str6
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R0, #str7
+      STR R0, .WriteString
+      CMP R2, #1
+      BEQ Player_Win
+      CMP R2, #0
+      BEQ Draw
+      MOV R0, #str15
+      STR R0, .WriteString
+      B COMPUTER_MatchsticksRemoved
+COMPUTER_MatchsticksRemoved:
+      LDR R3, .Random
+      AND R3, R3, #7
+      CMP R3, #1
+      BLT COMPUTER_MatchsticksRemoved
+      CMP R2, R3
+      BLT COMPUTER_MatchsticksRemoved
+      MOV R0, #str19
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      MOV R0, #str11
+      STR R0, .WriteString
+      SUB R2, R2, R3
+      CMP R2, #1
+      BEQ Player_Loss
+      CMP R2, #0
+      BEQ Draw
+      B PLAYER_MatchsticksRemoved
+Player_Win:
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str16
+      STR R0, .WriteString
+      MOV R0, #str14
+      STR R0, .WriteString
+      ADD R7, R7, #1
+      MOV R0, #str22
+      STR R0, .WriteString
+      STR R7, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      MOV R0, #str23
+      STR R0, .WriteString
+      STR R6, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      MOV R0, #str24
+      STR R0, .WriteString
+      STR R8, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      B Promt_Replay
+Player_Loss:
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str18
+      STR R0, .WriteString
+      MOV R0, #str14
+      STR R0, .WriteString
+      ADD R6, R6, #1
+      MOV R0, #str22
+      STR R0, .WriteString
+      STR R7, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      MOV R0, #str23
+      STR R0, .WriteString
+      STR R6, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      MOV R0, #str24
+      STR R0, .WriteString
+      STR R8, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      B Promt_Replay
+Draw:
+      MOV R0, #str17
+      STR R0, .WriteString
+      MOV R0, #str14
+      STR R0, .WriteString
+      ADD R8, R8, #1
+      MOV R0, #str22
+      STR R0, .WriteString
+      STR R7, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      MOV R0, #str23
+      STR R0, .WriteString
+      STR R6, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      MOV R0, #str24
+      STR R0, .WriteString
+      STR R8, .WriteUnsignedNum
+      MOV R0, #str25
+      STR R0, .WriteString
+      B Promt_Replay
+InvalidRemoved1:
+      MOV R0, #str10
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      MOV R0, #str11
+      STR R0, .WriteString
+      MOV R0, #str12
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R0, #str11
+      STR R0, .WriteString
+      MOV R0, #str13
+      STR R0, .WriteString
+      B PLAYER_MatchsticksRemoved
+InvalidRemoved:
+      MOV R0, #str9
+      STR R0, .WriteString
+      B PLAYER_MatchsticksRemoved
+InvalidValue:
+      MOV R0, #str2
+      STR R0, .WriteString
+      B MatchsticksNum
+Promt_Replay:
+      MOV R0, #str20
+      STR R0, .WriteString
+      B Replay_input
+Replay_input:
+      MOV R4, #Replay
+      STR R4, .ReadString 
+      MOV R4, #Replay 
+      LDRB R5, [R4]
+      CMP R5, #121 
+      BEQ PLay_again
+      CMP R5, #89
+      BEQ PLay_again
+      CMP R5, #110 
+      BEQ StopProgram
+      CMP R5, #78 
+      BEQ StopProgram
+      B InvalidReplay
+InvalidReplay:
+      MOV R0, #str21
+      STR R0, .WriteString
+      B Promt_Replay
+PLay_again:
+      MOV R2, R9 
+      MOV R3, #0
+      B PLAYER_MatchsticksRemoved
+StopProgram:
+      HALT
+// Data
+str0: .ASCIZ "Please enter your name: \n"
+str1: .ASCIZ "\nHow many matchsticks (10-100)?"
+str2: .ASCIZ "\n\nInvalid Value! Must choose between 10 and 100! \n"
+str3: .ASCIZ "\n\nPlayer 1 is "
+str4: .ASCIZ "\nMatchsticks: "
+name: .BLOCK 300
+matchsticksInput: .BLOCK 301
+str5: .ASCIZ "\nPlayer "
+str6: .ASCIZ ", there are "
+str7: .ASCIZ "matchsticks remaining.\n"
+str8: .ASCIZ ", how many do you want to remove (1-7)?\n"
+matchsticksRemoved: .BLOCK 302
+str9: .ASCIZ "\n\nInvalid Value! Must choose between 1 and 7! \n"
+str10: .ASCIZ "\n\nYou can't remove "
+str11: .ASCIZ "matchstick(s)."
+str12: .ASCIZ "This is because now you only have "
+str13: .ASCIZ "The number of matchsticks you want to remove must be equal or less than the amount of existing matchstick.\n"
+str14: .ASCIZ "All matchsticks are gone. GAME OVER!!!"
+str15: .ASCIZ "Computer Player’s turn: \n"
+str16: .ASCIZ ", YOU WIN! \n"
+str17: .ASCIZ "\nIt’s a draw!\n"
+str18: .ASCIZ ", YOU LOSE! \n"
+str19: .ASCIZ "\nComputer removed"
+str20: .ASCIZ "\n\nPlay again (y/n)?"
+Replay: .BLOCK 303
+str21: .ASCIZ "\nOnly accept (Y/y/N/n)"
+str22: .ASCIZ "\nPlayer win:"
+str23: .ASCIZ "\nComputer win:"
+str24: .ASCIZ "\nDraw:"
+str25: .ASCIZ "time(s)"

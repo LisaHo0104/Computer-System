@@ -1,0 +1,96 @@
+// Name: Le Nhu Ngoc Ho
+// Student ID: 105727485
+// Stage2
+      MOV R0, #str0
+      STR R0, .WriteString
+      MOV R1, #name
+      STR R1, .ReadString
+MatchsticksNum:
+      MOV R0, #str1
+      STR R0, .WriteString
+      MOV R3, #matchsticksInput
+      LDR R3, .InputNum
+      CMP R3, #10
+      BLT InvalidValue
+      CMP R3, #100
+      BGT InvalidValue
+      MOV R0, #str3
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str4
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      B MatchsticksRemoved
+MatchsticksRemoved:
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str6
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      MOV R0, #str7
+      STR R0, .WriteString
+      MOV R0, #str5
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str8
+      STR R0, .WriteString
+      MOV R11, #matchsticksRemoved
+      LDR R11, .InputNum
+      CMP R11, #1
+      BLT InvalidRemoved
+      CMP R11, #7
+      BGT InvalidRemoved
+      CMP R3, R11
+      BLT InvalidRemoved1
+      SUB R3, R3, R11
+      CMP R3, #0
+      BGT MatchsticksRemoved
+      CMP R3, #0
+      BEQ StopProgram
+      B StopProgram
+InvalidRemoved1:
+      MOV R0, #str10
+      STR R0, .WriteString
+      STR R11, .WriteUnsignedNum
+      MOV R0, #str11
+      STR R0, .WriteString
+      MOV R0, #str12
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      MOV R0, #str11
+      STR R0, .WriteString
+      MOV R0, #str13
+      STR R0, .WriteString
+      B MatchsticksRemoved
+InvalidRemoved:
+      MOV R0, #str9
+      STR R0, .WriteString
+      B MatchsticksRemoved
+InvalidValue:
+      MOV R0, #str2
+      STR R0, .WriteString
+      B MatchsticksNum
+StopProgram:
+      MOV R0, #str14
+      STR R0, .WriteString
+      HALT
+// Data
+str0: .ASCIZ "Please enter your name: \n"
+str1: .ASCIZ "\nHow many matchsticks (10-100)?"
+str2: .ASCIZ "\n\nInvalid Value! Must choose between 10 and 100! \n"
+str3: .ASCIZ "\n\nPlayer 1 is "
+str4: .ASCIZ "\nMatchsticks: "
+name: .BLOCK 300
+matchsticksInput: .BLOCK 301
+str5: .ASCIZ "\nPlayer "
+str6: .ASCIZ ", there are "
+str7: .ASCIZ "matchsticks remaining.\n"
+str8: .ASCIZ ", how many do you want to remove (1-7)?\n"
+matchsticksRemoved: .BLOCK 302
+str9: .ASCIZ "\n\nInvalid Value! Must choose between 1 and 7! \n"
+str10: .ASCIZ "\n\nYou can't remove "
+str11: .ASCIZ "matchstick(s)."
+str12: .ASCIZ "This is because now you only have "
+str13: .ASCIZ "The number of matchsticks you want to remove must be equal or less than the amount of existing matchstick.\n"
+str14: .ASCIZ "All matchsticks are gone. GAME OVER!!!"

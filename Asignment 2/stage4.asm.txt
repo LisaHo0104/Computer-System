@@ -1,0 +1,320 @@
+// Name: Le Nhu Ngoc Ho
+// Student ID: 105727485
+// Stage4 
+// =====================GAME OVERVIEW==============================
+//The game starts with a designated pile of matchsticks. 
+//Players vs computer rotate in removing between 1 and 7 matchsticks 
+//from the remaining pile. 
+//A player wins by compelling the opponent to select the final matchstick. 
+// =====================REGISTER USAGE==============================
+// R0: store strings and the replay value
+// R1: store username
+// R2: store the current number of matchsticks remaining
+// R3: store the number of matchsticks that the player and the computer removed and the first character of replay value (Y/N)
+// R4: store x position for screen display
+// R5: store right boundary which is x=256 before to shifting to a new line
+// R6: store the number of time(s) that the computer win
+// R7: store the number of time(s) that the player win
+// R8: store the number of draw(s)
+// R9: store the original number of matchsticks
+// R10: store the colour of matchsticks (red and black)
+// R11: store the number of matchsticks to draw on screen display
+// ===================== USER NAME INPUT ========================
+      MOV R0, #str0     // "Please enter your name: \n"
+      STR R0, .WriteString
+      MOV R1, #name
+      STR R1, .ReadString
+// ===================== START GAME ========================
+MatchsticksNum:
+      MOV R0, #str1     // "\nHow many matchsticks (10-100)?"
+      STR R0, .WriteString
+      MOV R2, #matchsticksInput
+      LDR R2, .InputNum
+      CMP R2, #10
+      BLT InvalidValue
+      CMP R2, #100
+      BGT InvalidValue
+      BL clearScreen    // call clearScreen to reset the display before replay
+      MOV R0, #str3     // "\n\nPlayer 1 is "
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str4     //"\nMatchsticks: "
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R9, R2        // store original number of matchsticks in R9 for replay
+      MOV R11, R2       // store original number of matchsticks in R11 for drawing
+      BL drawMatchsticks // Call function drawMatchsticks to draw matchsticks
+      B PLAYER_MatchsticksRemoved
+// ===================== CLEARSCREEN ========================
+clearScreen:
+      PUSH {R3, LR} 
+      STR R3, .ClearScreen
+      POP {R3, LR} 
+      RET 
+// ===================== DRAW MATHCSTICKS ========================
+drawMatchsticks:
+      PUSH {R3-R7, R10, LR} 
+      MOV R3, #.PixelScreen 
+      MOV R4, #0        // start to draw at x=0
+      MOV R5, #256      // right boundary which is x=256 before to shifting to a new line
+      MOV R6, #0        // number of matchstick has been draw so far (matchstick index)
+      MOV R10, #.red 
+drawLoop:
+      ADD R7, R3, R4    // Determines the memory location to draw pixel
+      STR R10, [R7]     // draw the red part
+      MOV R10, #.black  // change R10 to store black color
+      ADD R7, R7, #256  // determine the position for the black part
+      STR R10, [R7]     // draw black part
+      MOV R10, #.red    // change R10 back to red
+      ADD R4, R4, #24   // draw the next stick with 24 pixels apart
+      ADD R6, R6, #1    // i +=1
+      CMP R4, R5        // check if the stick position has reach 256 or not
+      BGT nextLine 
+      CMP R6, R11       // Evaluate the number of matchsticks in R11 has all been draw or not
+      BLT drawLoop      // not yet
+      B drawEnd         // done drawing he number of matchsticks in R11 
+nextLine:
+      ADD R4, R4, #760  // move down 4 rows
+      ADD R5, R4, #256  // right boundary which is x=R4 + 256 before to shifting to a new line
+      CMP R6, R11       // Evaluate the number of matchsticks in R11 has all been draw or not
+      BLT drawLoop      // not yet
+drawEnd:
+      POP {R3-R7, R10, LR} // Restore
+      RET 
+// ===================== PLAYER TURN ========================
+PLAYER_MatchsticksRemoved:
+      MOV R0, #str5     // "\nPlayer "
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str6     // ", there are "
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R0, #str7     //"matchsticks remaining.\n"
+      STR R0, .WriteString
+      MOV R0, #str5     // "\nPlayer "
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str8     //", how many do you want to remove (1-7)?\n"
+      STR R0, .WriteString
+      MOV R3, #matchsticksRemoved
+      LDR R3, .InputNum // Get player input
+      CMP R3, #1        // check input less than 1
+      BLT InvalidRemoved
+      CMP R3, #7
+      BGT InvalidRemoved // check input greater than 7
+      CMP R2, R3        // check if matchsticks being removed is less than the remaining one
+      BLT InvalidRemoved1
+      SUB R2, R2, R3    // Remove matchsticks
+      CMP R2, #0        // compare remain matchsticks store in R2 to 0
+      BEQ gameDraw 
+// Redraw updated matchsticks display
+      PUSH {R0-R2}      // //Preserve registers R0, R1, R2
+      BL clearScreen    // call clearScreen to reset the display
+      MOV R11, R2       // Only redraws the remaining matchsticks in R2
+      BL drawMatchsticks
+      POP {R0-R2} 
+      MOV R0, #str5     // "\nPlayer "
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str6     //", there are "
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R0, #str7     //"matchsticks remaining.\n"
+      STR R0, .WriteString
+      CMP R2, #1        // player win if remaining = 1
+      BEQ Player_Win
+      MOV R0, #str15    // "Computer Player's turn: \n"
+      STR R0, .WriteString
+      B COMPUTER_MatchsticksRemoved
+// ===================== COMPUTER TURN ========================
+COMPUTER_MatchsticksRemoved:
+      LDR R3, .Random   // computer generate a random number
+      AND R3, R3, #7    // random number is from 0 to 7
+      CMP R3, #1        // check random num less than 1
+      BLT COMPUTER_MatchsticksRemoved
+      CMP R2, R3        // check if matchsticks being removed is less than the remaining one
+      BLT COMPUTER_MatchsticksRemoved
+      MOV R0, #str19    // "\nComputer removed"
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      MOV R0, #str11    //"matchstick(s)."
+      STR R0, .WriteString
+      SUB R2, R2, R3    // Remove computer's matchsticks
+      CMP R2, #0        // compare remain matchsticks store in R2 to 0
+      BEQ gameDraw 
+      PUSH {R0-R2} 
+      BL clearScreen    // call clearScreen to reset the display
+      MOV R11, R2       // Only redraws the remaining matchsticks in R2
+      BL drawMatchsticks 
+      POP {R0-R2}
+      CMP R2, #1        // computer win if remaining = 1
+      BEQ Player_Loss
+      B PLAYER_MatchsticksRemoved 
+// ===================== IF PLAYER WIN ========================
+Player_Win:
+      MOV R0, #str5     // "\nPlayer "
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str16    //", YOU WIN! \n"
+      STR R0, .WriteString
+      MOV R0, #str14    // "All matchsticks are gone. GAME OVER!!!"
+      STR R0, .WriteString
+      ADD R7, R7, #1    // player win +=1
+      MOV R0, #str22    // "\nPlayer win:"
+      STR R0, .WriteString
+      STR R7, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      MOV R0, #str23    // "\nComputer win:"
+      STR R0, .WriteString
+      STR R6, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      MOV R0, #str24    // "\nDraw:"
+      STR R0, .WriteString
+      STR R8, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      B Promt_Replay
+// ===================== IF COMPUTER WIN ========================
+Player_Loss:
+      MOV R0, #str5     // "\nPlayer "
+      STR R0, .WriteString
+      STR R1, .WriteString
+      MOV R0, #str18    //", YOU LOSE! \n"
+      STR R0, .WriteString
+      MOV R0, #str14    // "All matchsticks are gone. GAME OVER!!!"
+      STR R0, .WriteString
+      ADD R6, R6, #1    // computer win +=1
+      MOV R0, #str22    // "\nPlayer win:"
+      STR R0, .WriteString
+      STR R7, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      MOV R0, #str23    // "\nComputer win:"
+      STR R0, .WriteString
+      STR R6, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      MOV R0, #str24    // "\nDraw:"
+      STR R0, .WriteString
+      STR R8, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      B Promt_Replay
+// ===================== GAME DRAW ========================
+gameDraw:
+      BL clearScreen    // call clearScreen to reset the display
+      MOV R0, #str17    // "\nIt's a draw!\n"
+      STR R0, .WriteString
+      MOV R0, #str14    // "All matchsticks are gone. GAME OVER!!!"
+      STR R0, .WriteString
+      ADD R8, R8, #1    // game draw +=1
+      MOV R0, #str22    // "\nPlayer win:"
+      STR R0, .WriteString
+      STR R7, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      MOV R0, #str23    // "\nComputer win:"
+      STR R0, .WriteString
+      STR R6, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      MOV R0, #str24    // "\nDraw:"
+      STR R0, .WriteString
+      STR R8, .WriteUnsignedNum
+      MOV R0, #str25    //"time(s)"
+      STR R0, .WriteString
+      B Promt_Replay
+// ======= CANT REMOVE MATCHSTICKS SINCE EXCEEDING THE LIMITS =========
+InvalidRemoved1:
+      MOV R0, #str10    // "\n\nYou can't remove "
+      STR R0, .WriteString
+      STR R3, .WriteUnsignedNum
+      MOV R0, #str11    // "matchstick(s)."
+      STR R0, .WriteString
+      MOV R0, #str12    // "This is because now you only have "
+      STR R0, .WriteString
+      STR R2, .WriteUnsignedNum
+      MOV R0, #str11    //"matchstick(s)."
+      STR R0, .WriteString
+      MOV R0, #str13    // "The number of matchsticks you want to remove must be equal or less than the amount of existing matchstick.\n"
+      STR R0, .WriteString
+      B PLAYER_MatchsticksRemoved
+// ================= MUST REMOVE FROM 1 to 7 ========================
+InvalidRemoved:
+      MOV R0, #str9     // "\n\nInvalid Value! Must choose between 1 to 7! \n"
+      STR R0, .WriteString
+      B PLAYER_MatchsticksRemoved
+// ================= MUST CHOOSE FROM 10 to 100 ========================
+InvalidValue:
+      MOV R0, #str2     //  "\n\nInvalid Value! Must choose between 10 to 100! \n"
+      STR R0, .WriteString
+      B MatchsticksNum
+// ================= PROMT REPLAY ========================
+Promt_Replay:
+      MOV R0, #str20    // "\n\nPlay again (y/n)?"
+      STR R0, .WriteString
+      B Replay_input
+// ================= CHECKING USER REPLAY INPUT ======================
+Replay_input:
+      MOV R0, #Replay   // take in user replay input
+      STR R0, .ReadString 
+      MOV R0, #Replay   // take in the user first character input
+      LDRB R3, [R0]
+      CMP R3, #121      // y
+      BEQ PLay_again
+      CMP R3, #89       // Y
+      BEQ PLay_again
+      CMP R3, #110      // n
+      BEQ StopProgram
+      CMP R3, #78       // N
+      BEQ StopProgram
+      B InvalidReplay
+// =================== ENTER WRONG REPLAY INPUT =====================
+InvalidReplay:
+      MOV R0, #str21    // "\nOnly accept (Y/y/N/n)"
+      STR R0, .WriteString
+      B Promt_Replay
+// ===================== RESET GAME ==============================
+PLay_again:
+      BL clearScreen    // call clearScreen to reset the display
+      MOV R2, R9        // take the original number of matchsticks in R9 and assign it to R2
+      MOV R3, #0        // Reset number of matchsticks that the player and the computer removed
+      MOV R11, R2       // store original number of matchsticks in R11 for drawing
+      BL drawMatchsticks 
+      B PLAYER_MatchsticksRemoved
+// ===================== END THE PROGRAM =========================
+StopProgram:
+      HALT
+// ===================== DATA ==================================
+str0: .ASCIZ "Please enter your name: \n"
+str1: .ASCIZ "\nHow many matchsticks (10-100)?"
+str2: .ASCIZ "\n\nInvalid Value! Must choose between 10 and 100! \n"
+str3: .ASCIZ "\n\nPlayer 1 is "
+str4: .ASCIZ "\nMatchsticks: "
+name: .BLOCK 300
+matchsticksInput: .BLOCK 301
+str5: .ASCIZ "\nPlayer "
+str6: .ASCIZ ", there are "
+str7: .ASCIZ "matchsticks remaining.\n"
+str8: .ASCIZ ", how many do you want to remove (1-7)?\n"
+matchsticksRemoved: .BLOCK 302
+str9: .ASCIZ "\n\nInvalid Value! Must choose between 1 and 7! \n"
+str10: .ASCIZ "\n\nYou can't remove "
+str11: .ASCIZ "matchstick(s)."
+str12: .ASCIZ "This is because now you only have "
+str13: .ASCIZ "The number of matchsticks you want to remove must be equal or less than the amount of existing matchstick.\n"
+str14: .ASCIZ "All matchsticks are gone. GAME OVER!!!"
+str15: .ASCIZ "Computer Player's turn: \n"
+str16: .ASCIZ ", YOU WIN! \n"
+str17: .ASCIZ "\nIt's a draw!\n"
+str18: .ASCIZ ", YOU LOSE! \n"
+str19: .ASCIZ "\nComputer removed"
+str20: .ASCIZ "\n\nPlay again (y/n)?"
+Replay: .BLOCK 303
+str21: .ASCIZ "\nOnly accept (Y/y/N/n)"
+str22: .ASCIZ "\nPlayer win:"
+str23: .ASCIZ "\nComputer win:"
+str24: .ASCIZ "\nDraw:"
+str25: .ASCIZ "time(s)"

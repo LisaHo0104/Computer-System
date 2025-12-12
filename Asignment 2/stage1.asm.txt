@@ -1,0 +1,37 @@
+// Name: Le Nhu Ngoc Ho
+// Student ID: 105727485
+// Stage1
+      MOV R0, #str0
+      STR R0, .WriteString
+      MOV R1, #name
+      STR R1, .ReadString
+MatchsticksNum:
+      MOV R2, #str1
+      STR R2, .WriteString
+      MOV R3, #matchsticksInput
+      LDR R3, .InputNum
+      CMP R3, #10
+      BLT InvalidValue
+      CMP R3, #100
+      BGT InvalidValue
+      MOV R5, #str3
+      STR R5, .WriteString
+      STR R1, .WriteString
+      MOV R6, #str4
+      STR R6, .WriteString
+      STR R3, .WriteUnsignedNum
+      B StopProgram
+InvalidValue:
+      MOV R4, #str2
+      STR R4, .WriteString
+      B MatchsticksNum
+StopProgram:
+      HALT
+// Data
+str0: .ASCIZ "Please enter your name: \n"
+str1: .ASCIZ "How many matchsticks (10-100)?"
+str2: .ASCIZ "\n\nInvalid Value! Must choose between 10 to 100! \n"
+str3: .ASCIZ "\n\nPlayer 1 is "
+str4: .ASCIZ "\nMatchsticks: "
+name: .BLOCK 128
+matchsticksInput: .BLOCK 127
